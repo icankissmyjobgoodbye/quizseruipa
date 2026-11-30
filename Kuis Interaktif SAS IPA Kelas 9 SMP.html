@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAS IPA Kelas 9 SMP/MTs - Kuis Interaktif & Laporan PDF</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- html2pdf.js untuk ekspor PDF langsung -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom scrollbar untuk panel navigasi soal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Styling cetak & PDF */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+    .pdf-page-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- ==================== HEADER / NAVBAR ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 flex items-center justify-center text-white shadow-md">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">SAS IPA Kelas IX SMP/MTs</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Sumatif Akhir Semester • 45 Soal Pilihan Ganda</p>
+        </div>
+      </div>
+
+      <!-- Status Bar Saat Ujian Berlangsung -->
+      <div id="examHeaderStatus" class="hidden items-center gap-3 sm:gap-5">
+        <div class="hidden md:flex flex-col text-right">
+          <span id="headerStudentName" class="text-xs font-bold text-slate-800">Nama Siswa</span>
+          <span id="headerStudentClass" class="text-[11px] text-slate-500">Kelas IX-A • Absen 01</span>
+        </div>
+        <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl font-mono text-sm font-bold shadow-inner">
+          <svg class="w-4 h-4 text-amber-600 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timerDisplay">90:00</span>
+        </div>
+        <button onclick="openFinishModal()" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MODAL NOTIFIKASI / KONFIRMASI CUSTOM ==================== -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+      <div class="flex items-start gap-4">
+        <div id="modalIconWrap" class="w-11 h-11 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-800">Konfirmasi</h3>
+          <p id="modalMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Pesan konfirmasi.</p>
+        </div>
+      </div>
+      <div id="modalActions" class="mt-6 flex justify-end gap-3">
+        <!-- Tombol diisi dinamis -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. HALAMAN AWAL / IDENTITAS SISWA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <section id="welcomeScreen" class="max-w-3xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+        <!-- Banner Atas -->
+        <div class="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 px-6 sm:px-10 py-8 text-white relative overflow-hidden">
+          <div class="relative z-10">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-xs mb-3">
+              <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+              Asesmen Sumatif Akhir Semester (SAS)
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ilmu Pengetahuan Alam (IPA)</h2>
+            <p class="text-teal-100 text-sm sm:text-base mt-1">SMP / MTs Kelas IX • Semester Ganjil</p>
+          </div>
+          <!-- Dekorasi Molekul SVG -->
+          <svg class="w-40 h-40 text-white/10 absolute -right-6 -bottom-8" viewBox="0 0 100 100" fill="currentColor">
+            <circle cx="50" cy="50" r="14" />
+            <circle cx="20" cy="25" r="8" />
+            <circle cx="82" cy="30" r="9" />
+            <circle cx="25" cy="80" r="7" />
+            <circle cx="78" cy="76" r="10" />
+            <line x1="50" y1="50" x2="20" y2="25" stroke="currentColor" stroke-width="4" />
+            <line x1="50" y1="50" x2="82" y2="30" stroke="currentColor" stroke-width="4" />
+            <line x1="50" y1="50" x2="25" y2="80" stroke="currentColor" stroke-width="4" />
+            <line x1="50" y1="50" x2="78" y2="76" stroke="currentColor" stroke-width="4" />
+          </svg>
+        </div>
+
+        <!-- Informasi Cakupan Materi -->
+        <div class="p-6 sm:p-10">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+              <div class="text-xs font-bold text-teal-700 uppercase tracking-wider">Bab 1 (15 Soal)</div>
+              <div class="text-sm font-semibold text-slate-800 mt-1">Sistem Reproduksi Makhluk Hidup</div>
+              <p class="text-xs text-slate-500 mt-1">Organ manusia, tumbuhan, hewan & diagram anatomi</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+              <div class="text-xs font-bold text-indigo-700 uppercase tracking-wider">Bab 2 (15 Soal)</div>
+              <div class="text-sm font-semibold text-slate-800 mt-1">Pewarisan Sifat</div>
+              <p class="text-xs text-slate-500 mt-1">Gen, kromosom, persilangan monohibrid & dihibrid</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+              <div class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Bab 3 (15 Soal)</div>
+              <div class="text-sm font-semibold text-slate-800 mt-1">Bioteknologi</div>
+              <p class="text-xs text-slate-500 mt-1">Konvensional, modern, mikroorganisme & produk pangan</p>
+            </div>
+          </div>
+
+          <!-- Form Identitas Peserta -->
+          <form id="studentForm" onsubmit="startExam(event)" class="space-y-5">
+            <h3 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">Identitas Peserta Ujian</h3>
+            <div>
+              <label for="studentName" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap Siswa <span class="text-rose-500">*</span></label>
+              <input type="text" id="studentName" required placeholder="Contoh: Ahmad Fauzan" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm transition" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="studentClass" class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas <span class="text-rose-500">*</span></label>
+                <input type="text" id="studentClass" required placeholder="Contoh: IX-A" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm transition" />
+              </div>
+              <div>
+                <label for="studentNumber" class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor Absen / Peserta <span class="text-rose-500">*</span></label>
+                <input type="text" id="studentNumber" required placeholder="Contoh: 12" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm transition" />
+              </div>
+            </div>
+
+            <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900 space-y-1.5">
+              <div class="font-bold flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Petunjuk Pengerjaan:
+              </div>
+              <ul class="list-disc list-inside space-y-1 text-blue-800">
+                <li>Jumlah soal sebanyak <strong>45 butir Pilihan Ganda</strong> dengan durasi waktu <strong>90 menit</strong>.</li>
+                <li>Perhatikan gambar ilustrasi atau tabel dengan cermat sebelum memilih jawaban A, B, C, atau D.</li>
+                <li>Setelah selesai mengerjakan, Anda dapat langsung mengunduh <strong>Laporan Hasil Ujian (PDF)</strong>.</li>
+              </ul>
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 text-base transition cursor-pointer">
+              <span>Mulai Ujian SAS Sekarang</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HALAMAN UJIAN INTERAKTIF ==================== -->
+    <section id="examScreen" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Kolom Utama Soal (Kiri - 8 Kolom) -->
+        <div class="lg:col-span-8 bg-white rounded-3xl shadow-md border border-slate-200/80 overflow-hidden">
+          <!-- Header Kartu Soal -->
+          <div class="bg-slate-50 px-5 sm:px-7 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span id="questionNumberBadge" class="bg-teal-600 text-white font-bold text-sm px-3.5 py-1 rounded-xl shadow-xs">Soal No. 1</span>
+              <span id="questionChapterBadge" class="text-xs font-semibold px-3 py-1 rounded-xl bg-teal-50 text-teal-800 border border-teal-200">Bab 1: Sistem Reproduksi</span>
+            </div>
+            <span id="questionHotsBadge" class="hidden text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-purple-100 text-purple-700 border border-purple-200">HOTS</span>
+          </div>
+
+          <!-- Isi Pertanyaan, Gambar / Tabel, dan Opsi -->
+          <div class="p-5 sm:p-7">
+            <!-- Container Gambar atau Tabel Jika Ada -->
+            <div id="questionMediaContainer" class="hidden mb-6"></div>
+
+            <!-- Teks Pertanyaan -->
+            <div id="questionText" class="text-slate-800 text-base sm:text-[17px] leading-relaxed font-medium mb-6">
+              Memuat pertanyaan...
+            </div>
+
+            <!-- Pilihan Jawaban A, B, C, D -->
+            <div id="optionsContainer" class="space-y-3">
+              <!-- Opsi dirender via JS -->
+            </div>
+          </div>
+
+          <!-- Footer Navigasi Soal -->
+          <div class="bg-slate-50 px-5 sm:px-7 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <button id="btnPrev" onclick="prevQuestion()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-sm font-semibold transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Sebelumnya</span>
+            </button>
+
+            <button id="btnDoubt" onclick="toggleDoubt()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-sm font-semibold transition cursor-pointer">
+              <span id="doubtCheckIcon" class="w-4 h-4 rounded border border-amber-600 flex items-center justify-center bg-white"></span>
+              <span>Ragu-ragu</span>
+            </button>
+
+            <button id="btnNext" onclick="nextQuestion()" class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <span>Selanjutnya</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kolom Sidebar Navigasi Nomor (Kanan - 4 Kolom) -->
+        <aside class="lg:col-span-4 bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 sm:p-6 sticky top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-800 text-sm">Navigasi Nomor Soal</h3>
+            <span id="answeredCounter" class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">0 / 45 Terjawab</span>
+          </div>
+
+          <!-- Legenda Warna -->
+          <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-600 mb-4 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span> Dijawab
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Ragu
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span> Kosong
+            </div>
+          </div>
+
+          <!-- Grid 45 Nomor -->
+          <div id="questionNavGrid" class="grid grid-cols-5 sm:grid-cols-9 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto custom-scroll pr-1">
+            <!-- Tombol nomor 1 - 45 -->
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100">
+            <button onclick="openFinishModal()" class="w-full bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-rose-600/20 text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Kumpulkan & Lihat Hasil</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HALAMAN HASIL & EKSPOR PDF ==================== -->
+    <section id="resultScreen" class="hidden space-y-6">
+      <!-- Bar Aksi Download PDF (Tidak Ikut Tercetak) -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-200 flex flex-wrap items-center justify-between gap-4 no-print">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Ujian SAS Selesai!</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Unduh laporan hasil evaluasi lengkap beserta analisis per bab dalam format PDF.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btnDownloadPdf" onclick="downloadPDFReport()" class="bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold px-5 py-2.5 rounded-xl shadow-md shadow-teal-600/20 flex items-center gap-2 text-sm transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Download Laporan Hasil (PDF)</span>
+          </button>
+          <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl border border-slate-300 flex items-center gap-2 text-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Cetak</span>
+          </button>
+          <button onclick="confirmRestart()" class="bg-white hover:bg-rose-50 text-rose-600 font-semibold px-4 py-2.5 rounded-xl border border-rose-200 text-sm transition cursor-pointer">
+            Ulangi Ujian
+          </button>
+        </div>
+      </div>
+
+      <!-- AREA KONTEN LAPORAN PDF -->
+      <div id="pdfReportContent" class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6 sm:p-10 print-shadow-none">
+        <!-- Kop Laporan Resmi -->
+        <div class="border-b-2 border-slate-800 pb-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center font-display font-extrabold text-xl shrink-0">
+              IPA
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 uppercase tracking-tight">Laporan Hasil Sumatif Akhir Semester</h2>
+              <p class="text-xs sm:text-sm text-slate-600 font-medium">Mata Pelajaran: Ilmu Pengetahuan Alam (IPA) • Kelas IX SMP/MTs</p>
+            </div>
+          </div>
+          <div class="text-left sm:text-right text-xs text-slate-500">
+            <div class="font-semibold text-slate-700">Tanggal Ujian:</div>
+            <div id="reportDate">-</div>
+          </div>
+        </div>
+
+        <!-- Kartu Identitas & Nilai Utama -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mb-8">
+          <!-- Identitas -->
+          <div class="md:col-span-7 bg-slate-50 rounded-2xl p-5 border border-slate-200">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Data Peserta Ujian</h3>
+            <table class="w-full text-sm">
+              <tbody>
+                <tr class="border-b border-slate-200/70">
+                  <td class="py-2 text-slate-500 w-36">Nama Lengkap</td>
+                  <td class="py-2 font-bold text-slate-900" id="reportName">-</td>
+                </tr>
+                <tr class="border-b border-slate-200/70">
+                  <td class="py-2 text-slate-500">Kelas</td>
+                  <td class="py-2 font-bold text-slate-900" id="reportClass">-</td>
+                </tr>
+                <tr class="border-b border-slate-200/70">
+                  <td class="py-2 text-slate-500">Nomor Absen</td>
+                  <td class="py-2 font-bold text-slate-900" id="reportNumber">-</td>
+                </tr>
+                <tr>
+                  <td class="py-2 text-slate-500">Durasi Pengerjaan</td>
+                  <td class="py-2 font-semibold text-slate-800" id="reportDuration">-</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Skor Akhir -->
+          <div class="md:col-span-5 bg-gradient-to-br from-teal-700 to-emerald-700 rounded-2xl p-6 text-white flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-100">Nilai Akhir SAS</span>
+              <span id="reportPredicateBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-white/20">Sangat Baik</span>
+            </div>
+            <div class="my-3 flex items-baseline gap-2">
+              <span id="reportScore" class="text-5xl font-extrabold tracking-tight">0</span>
+              <span class="text-teal-200 text-sm font-medium">/ 100</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/20 text-center text-xs">
+              <div>
+                <div class="text-teal-200">Benar</div>
+                <div id="reportCorrect" class="font-bold text-base">0</div>
+              </div>
+              <div>
+                <div class="text-teal-200">Salah</div>
+                <div id="reportWrong" class="font-bold text-base">0</div>
+              </div>
+              <div>
+                <div class="text-teal-200">Kosong</div>
+                <div id="reportEmpty" class="font-bold text-base">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analisis Penguasaan Materi Per Bab -->
+        <div class="mb-8 pdf-page-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3">Analisis Capaian Kompetensi Per Bab</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="chapterSummaryGrid">
+            <!-- Diisi dinamis -->
+          </div>
+        </div>
+
+        <!-- Rincian Jawaban & Pembahasan Lengkap 45 Soal -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">Rincian Jawaban & Pembahasan (45 Soal)</h3>
+            <span class="text-xs text-slate-500">Urutan Soal 1 – 45</span>
+          </div>
+          <div id="reviewListContainer" class="space-y-4">
+            <!-- Daftar 45 soal + jawaban siswa + kunci + pembahasan -->
+          </div>
+        </div>
+
+        <!-- Footer Laporan -->
+        <div class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-400">
+          Dokumen Laporan Hasil Evaluasi Digital • SAS IPA Kelas IX SMP/MTs
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== JAVASCRIPT LOGIC & BANK 45 SOAL ==================== -->
+  <script>
+    // =========================================================================
+    // 1. KOLEKSI ILUSTRASI SVG EDUKATIF (BERDASARKAN GAMBAR PADA FILE PDF)
+    // =========================================================================
+    const SVG_ASSETS = {
+      // Soal No. 5: Anatomi Reproduksi Pria (Hal 47 No. 5 - tanda X pada Testis)
+      reproduksiPria: `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg viewBox="0 0 360 220" class="w-full max-w-sm h-auto" role="img" aria-label="Diagram Sistem Reproduksi Pria">
+            <rect width="360" height="220" rx="12" fill="#f8fafc"/>
+            <!-- Kandung kemih -->
+            <path d="M145,55 C145,30 205,30 205,55 C205,82 190,95 175,95 C160,95 145,82 145,55 Z" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+            <text x="175" y="60" font-size="9" text-anchor="middle" fill="#9a3412" font-weight="bold">Kandung Kemih</text>
+            <!-- Vas deferens melengkung -->
+            <path d="M150,165 C135,140 120,70 155,32 C185,12 222,35 215,85 L195,105" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Vesikula seminalis & Prostat -->
+            <ellipse cx="218" cy="82" rx="14" ry="8" transform="rotate(-30 218 82)" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.5"/>
+            <circle cx="182" cy="103" r="12" fill="#fdba74" stroke="#c2410c" stroke-width="1.5"/>
+            <!-- Penis & Uretra -->
+            <path d="M168,105 L105,135 C92,142 90,162 103,170 C112,175 122,168 128,158 L172,122" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+            <path d="M174,95 L170,112 L106,153" fill="none" stroke="#991b1b" stroke-width="2" stroke-dasharray="3,2"/>
+            <!-- Skrotum -->
+            <path d="M136,145 C128,175 135,205 162,205 C188,205 192,175 182,145" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
+            <!-- Testis (Bagian X) -->
+            <ellipse cx="160" cy="176" rx="17" ry="22" fill="#f87171" stroke="#991b1b" stroke-width="2.2"/>
+            <!-- Epididimis -->
+            <path d="M174,158 C182,165 182,188 171,196" fill="none" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
+            <!-- Panah Penunjuk X ke Testis -->
+            <line x1="255" y1="176" x2="180" y2="176" stroke="#0f172a" stroke-width="2.2"/>
+            <polygon points="180,176 189,171 189,181" fill="#0f172a"/>
+            <circle cx="272" cy="176" r="14" fill="#0f172a"/>
+            <text x="272" y="181" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">X</text>
+          </svg>
+          <span class="text-[11px] text-slate-500 mt-1 italic">Gambar 1. Struktur organ reproduksi pria</span>
+        </div>
+      `,
+
+      // Soal No. 7: Anatomi Reproduksi Wanita (Hal 47 No. 7: 1=Ovarium, 2=Infundibulum/Tuba fallopi, 3=Uterus, 4=Vagina)
+      reproduksiWanita: `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg viewBox="0 0 380 220" class="w-full max-w-sm h-auto" role="img" aria-label="Diagram Sistem Reproduksi Wanita">
+            <rect width="380" height="220" rx="12" fill="#f8fafc"/>
+            <!-- Uterus (Rahim) -->
+            <path d="M145,65 Q190,50 235,65 L215,145 Q190,155 165,145 Z" fill="#fda4af" stroke="#be123c" stroke-width="2.2"/>
+            <!-- Rongga Endometrium -->
+            <path d="M162,75 Q190,66 218,75 L203,135 Q190,140 177,135 Z" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+            <!-- Vagina -->
+            <rect x="173" y="146" width="34" height="55" rx="4" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+            <!-- Tuba Fallopi Kiri & Kanan -->
+            <path d="M145,68 C115,52 75,55 62,82 C58,90 66,95 72,88" fill="none" stroke="#f43f5e" stroke-width="8" stroke-linecap="round"/>
+            <path d="M235,68 C265,52 305,55 318,82 C322,90 314,95 308,88" fill="none" stroke="#f43f5e" stroke-width="8" stroke-linecap="round"/>
+            <!-- Ovarium Kiri (No. 1) & Kanan -->
+            <ellipse cx="95" cy="96" rx="20" ry="13" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+            <ellipse cx="285" cy="96" rx="20" ry="13" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+            <line x1="115" y1="96" x2="155" y2="96" stroke="#ca8a04" stroke-width="1.5" stroke-dasharray="2,2"/>
+            <line x1="225" y1="96" x2="265" y2="96" stroke="#ca8a04" stroke-width="1.5" stroke-dasharray="2,2"/>
+
+            <!-- Label 1 (Ovarium) -->
+            <line x1="95" y1="30" x2="95" y2="83" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="95" cy="24" r="12" fill="#0f172a"/>
+            <text x="95" y="28" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+
+            <!-- Label 2 (Fimbriae / Ujung Oviduk) -->
+            <line x1="34" y1="84" x2="60" y2="84" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="24" cy="84" r="12" fill="#0f172a"/>
+            <text x="24" y="88" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+
+            <!-- Label 3 (Uterus / Rahim) -->
+            <line x1="205" y1="112" x2="310" y2="112" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="322" cy="112" r="12" fill="#0f172a"/>
+            <text x="322" y="116" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+
+            <!-- Label 4 (Vagina) -->
+            <line x1="202" y1="175" x2="310" y2="175" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="322" cy="175" r="12" fill="#0f172a"/>
+            <text x="322" y="179" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+          </svg>
+          <span class="text-[11px] text-slate-500 mt-1 italic">Gambar 2. Organ reproduksi wanita</span>
+        </div>
+      `,
+
+      // Soal No. 11: Cocor Bebek / Tunas Adventif (Hal 48 No. 11)
+      cocorBebek: `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg viewBox="0 0 340 200" class="w-full max-w-xs h-auto" role="img" aria-label="Tanaman Cocor Bebek">
+            <rect width="340" height="200" rx="12" fill="#f0fdf4"/>
+            <!-- Daun Induk Cocor Bebek -->
+            <path d="M60,150 C50,80 120,30 265,45 C255,120 190,175 60,150 Z" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/>
+            <!-- Tulang Daun -->
+            <path d="M65,148 Q160,95 258,48" fill="none" stroke="#166534" stroke-width="2"/>
+            <!-- Tunas-tunas Adventif di Lekukan Tepi Daun -->
+            <g fill="#22c55e" stroke="#14532d" stroke-width="1.3">
+              <ellipse cx="105" cy="65" rx="9" ry="5" transform="rotate(-35 105 65)"/>
+              <ellipse cx="115" cy="68" rx="9" ry="5" transform="rotate(15 115 68)"/>
+              <ellipse cx="155" cy="43" rx="10" ry="5" transform="rotate(-30 155 43)"/>
+              <ellipse cx="166" cy="45" rx="10" ry="5" transform="rotate(20 166 45)"/>
+              <ellipse cx="210" cy="37" rx="10" ry="5" transform="rotate(-25 210 37)"/>
+              <ellipse cx="222" cy="40" rx="10" ry="5" transform="rotate(20 222 40)"/>
+              <ellipse cx="240" cy="95" rx="9" ry="5" transform="rotate(-15 240 95)"/>
+              <ellipse cx="248" cy="102" rx="9" ry="5" transform="rotate(35 248 102)"/>
+              <ellipse cx="195" cy="142" rx="10" ry="5" transform="rotate(-10 195 142)"/>
+              <ellipse cx="204" cy="149" rx="10" ry="5" transform="rotate(35 204 149)"/>
+            </g>
+            <!-- Akar halus pada tunas adventif -->
+            <path d="M160,48 L158,57 M162,48 L165,56 M215,42 L213,52 M242,102 L236,110" stroke="#a16207" stroke-width="1.2"/>
+            <text x="170" y="186" font-size="11" fill="#166534" font-weight="bold" text-anchor="middle">Tanaman Cocor Bebek (Kalanchoe pinnata)</text>
+          </svg>
+        </div>
+      `,
+
+      // Soal No. 12: Bagian Bunga Lengkap 1, 2, 3, 4 (Hal 48 No. 12)
+      strukturBunga: `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg viewBox="0 0 380 220" class="w-full max-w-sm h-auto" role="img" aria-label="Struktur Bagian Bunga">
+            <rect width="380" height="220" rx="12" fill="#f8fafc"/>
+            <!-- Tangkai & Kelopak -->
+            <rect x="184" y="165" width="12" height="42" fill="#16a34a"/>
+            <path d="M160,165 Q190,150 220,165 Q190,175 160,165 Z" fill="#15803d"/>
+            <!-- Mahkota Bunga (No. 1) -->
+            <path d="M175,155 C100,150 85,75 145,45 C165,35 180,65 185,120" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+            <path d="M205,155 C280,150 295,75 235,45 C215,35 200,65 195,120" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+            <!-- Bakal Buah & Bakal Biji (No. 3) -->
+            <ellipse cx="190" cy="142" rx="18" ry="22" fill="#bbf7d0" stroke="#15803d" stroke-width="2"/>
+            <circle cx="190" cy="144" r="8" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+            <!-- Tangkai Putik & Kepala Putik (No. 2) -->
+            <rect x="186" y="45" width="8" height="78" fill="#86efac" stroke="#15803d" stroke-width="1.5"/>
+            <ellipse cx="190" cy="43" rx="12" ry="6" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+            <!-- Benang Sari & Kepala Sari (No. 4) -->
+            <path d="M176,128 Q150,95 145,68" fill="none" stroke="#65a30d" stroke-width="2.5"/>
+            <ellipse cx="145" cy="65" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+            <path d="M204,128 Q230,95 235,68" fill="none" stroke="#65a30d" stroke-width="2.5"/>
+            <ellipse cx="235" cy="65" rx="7" ry="5" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+
+            <!-- Penunjuk (1) Mahkota -->
+            <line x1="55" y1="85" x2="122" y2="85" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="42" cy="85" r="12" fill="#0f172a"/>
+            <text x="42" y="89" font-size="11" fill="#fff" font-weight="bold" text-anchor="middle">(1)</text>
+
+            <!-- Penunjuk (2) Kepala Putik -->
+            <line x1="202" y1="43" x2="320" y2="43" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="334" cy="43" r="12" fill="#0f172a"/>
+            <text x="334" y="47" font-size="11" fill="#fff" font-weight="bold" text-anchor="middle">(2)</text>
+
+            <!-- Penunjuk (4) Kepala Sari -->
+            <line x1="242" y1="68" x2="320" y2="85" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="334" cy="85" r="12" fill="#0f172a"/>
+            <text x="334" y="89" font-size="11" fill="#fff" font-weight="bold" text-anchor="middle">(4)</text>
+
+            <!-- Penunjuk (3) Bakal Biji -->
+            <line x1="196" y1="144" x2="320" y2="144" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="334" cy="144" r="12" fill="#0f172a"/>
+            <text x="334" y="148" font-size="11" fill="#fff" font-weight="bold" text-anchor="middle">(3)</text>
+          </svg>
+          <span class="text-[11px] text-slate-500 mt-1 italic">Gambar 3. Penampang melintang bunga</span>
+        </div>
+      `,
+
+      // Soal No. 13: Penyerbukan & Pembuahan Ganda A, B, (1), (2) (Hal 48 No. 13)
+      pembuahanBunga: `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg viewBox="0 0 380 220" class="w-full max-w-sm h-auto" role="img" aria-label="Diagram Sel Kelamin dan Organ Penghasil pada Bunga">
+            <rect width="380" height="220" rx="12" fill="#f8fafc"/>
+            <!-- Putik Tengah -->
+            <path d="M172,155 C165,130 178,115 184,105 L184,55 L196,55 L196,105 C202,115 215,130 208,155 Z" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <!-- Kepala Putik -->
+            <ellipse cx="190" cy="52" rx="14" ry="6" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+            <!-- Bakal Biji (2) di dalam ovarium -->
+            <ellipse cx="190" cy="138" rx="11" ry="14" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+            <circle cx="190" cy="139" r="4" fill="#db2777"/>
+            <!-- Benang Sari Kiri (1) -->
+            <path d="M174,145 Q145,115 142,88" fill="none" stroke="#65a30d" stroke-width="2.5"/>
+            <ellipse cx="142" cy="84" rx="8" ry="6" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+            <!-- Serbuk Sari (A) berpindah ke Kepala Putik -->
+            <circle cx="135" cy="40" r="10" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" stroke-dasharray="2,1"/>
+            <path d="M138,74 Q128,58 132,51" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+            <path d="M147,36 Q168,30 182,45" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+            <polygon points="184,47 177,45 182,40" fill="#dc2626"/>
+
+            <!-- Label A (Serbuk Sari / Sel Kelamin Jantan) -->
+            <line x1="65" y1="40" x2="123" y2="40" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="52" cy="40" r="12" fill="#0f172a"/>
+            <text x="52" y="44" font-size="12" fill="#fff" font-weight="bold" text-anchor="middle">A</text>
+
+            <!-- Label (1) (Kepala Sari / Organ Jantan) -->
+            <line x1="65" y1="84" x2="132" y2="84" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="52" cy="84" r="12" fill="#0f172a"/>
+            <text x="52" y="88" font-size="11" fill="#fff" font-weight="bold" text-anchor="middle">(1)</text>
+
+            <!-- Label B (Kepala Putik / Putik) -->
+            <line x1="205" y1="52" x2="295" y2="52" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="308" cy="52" r="12" fill="#0f172a"/>
+            <text x="308" y="56" font-size="12" fill="#fff" font-weight="bold" text-anchor="middle">B</text>
+
+            <!-- Label (2) (Bakal Biji / Ovum) -->
+            <line x1="195" y1="139" x2="295" y2="139" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="308" cy="139" r="12" fill="#0f172a"/>
+            <text x="308" y="143" font-size="11" fill="#fff" font-weight="bold" text-anchor="middle">(2)</text>
+
+            <text x="190" y="195" font-size="11" fill="#475569" text-anchor="middle">Keterangan: (1) & (2) = Organ Penghasil | A & B = Struktur Reproduksi</text>
+          </svg>
+        </div>
+      `,
+
+      // Soal No. 14: Umbi Kentang (Hal 48 No. 14)
+      umbiKentang: `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg viewBox="0 0 340 190" class="w-full max-w-xs h-auto" role="img" aria-label="Umbi Batang pada Kentang">
+            <rect width="340" height="190" rx="12" fill="#fefce8"/>
+            <!-- Permukaan Tanah -->
+            <rect x="20" y="95" width="300" height="75" rx="10" fill="#d6c7b2"/>
+            <!-- Batang Daun di Atas Tanah -->
+            <path d="M140,95 L140,35 M140,65 L115,48 M140,55 L168,38" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="110" cy="45" rx="12" ry="6" fill="#22c55e"/>
+            <ellipse cx="173" cy="36" rx="12" ry="6" fill="#22c55e"/>
+            <!-- Akar & Stolon di Dalam Tanah -->
+            <path d="M140,95 Q120,120 95,128 M140,95 Q165,118 205,125 M140,95 L145,140" fill="none" stroke="#78350f" stroke-width="2"/>
+            <!-- Umbi Kentang dengan Mata Tunas -->
+            <ellipse cx="95" cy="132" rx="28" ry="20" fill="#eab308" stroke="#a16207" stroke-width="2"/>
+            <circle cx="86" cy="126" r="2.2" fill="#713f12"/>
+            <circle cx="104" cy="136" r="2.2" fill="#713f12"/>
+            <ellipse cx="215" cy="130" rx="34" ry="23" fill="#eab308" stroke="#a16207" stroke-width="2"/>
+            <circle cx="204" cy="123" r="2.5" fill="#713f12"/>
+            <circle cx="224" cy="134" r="2.5" fill="#713f12"/>
+            <!-- Tunas kecil tumbuh dari mata umbi -->
+            <path d="M204,121 L201,112" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="170" y="182" font-size="11" fill="#713f12" font-weight="bold" text-anchor="middle">Tanaman Kentang (Solanum tuberosum)</text>
+          </svg>
+        </div>
+      `,
+
+      // Soal No. 15: Skema Penyerbukan (1) Alogami, (2) Autogami, (3) Geitonogami (Hal 48 No. 15)
+      skemaPenyerbukan: `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg viewBox="0 0 380 210" class="w-full max-w-sm h-auto" role="img" aria-label="Skema Jenis Penyerbukan">
+            <rect width="380" height="210" rx="12" fill="#f8fafc"/>
+            <!-- Garis Tanah -->
+            <line x1="25" y1="185" x2="355" y2="185" stroke="#78716c" stroke-width="2"/>
+
+            <!-- TUMBUHAN KIRI (2 Bunga dalam 1 Pohon) -->
+            <line x1="105" y1="185" x2="105" y2="95" stroke="#15803d" stroke-width="3.5"/>
+            <path d="M105,135 L68,108" stroke="#15803d" stroke-width="3"/>
+            <!-- Daun kiri -->
+            <ellipse cx="88" cy="152" rx="14" ry="6" transform="rotate(-25 88 152)" fill="#22c55e"/>
+            <!-- Bunga Kiri Bawah (Bunga A) -->
+            <circle cx="65" cy="105" r="16" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+            <circle cx="65" cy="105" r="5" fill="#b45309"/>
+            <!-- Bunga Kiri Atas (Bunga B) -->
+            <circle cx="108" cy="90" r="18" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+            <circle cx="108" cy="90" r="6" fill="#b45309"/>
+
+            <!-- TUMBUHAN KANAN (Pohon Berbeda, Satu Jenis) -->
+            <line x1="285" y1="185" x2="285" y2="95" stroke="#15803d" stroke-width="3.5"/>
+            <path d="M285,135 L252,110" stroke="#15803d" stroke-width="3"/>
+            <ellipse cx="302" cy="152" rx="14" ry="6" transform="rotate(25 302 152)" fill="#22c55e"/>
+            <circle cx="250" cy="108" r="15" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+            <circle cx="288" cy="92" r="18" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+            <circle cx="288" cy="92" r="6" fill="#b45309"/>
+
+            <!-- Panah (2): Autogami (dalam 1 bunga yang sama) -->
+            <path d="M52,95 C38,75 62,72 64,90" fill="none" stroke="#2563eb" stroke-width="2"/>
+            <polygon points="64,92 60,86 67,86" fill="#2563eb"/>
+            <text x="26" y="84" font-size="12" font-weight="bold" fill="#1d4ed8">(2)</text>
+
+            <!-- Panah (3): Geitonogami (antar bunga dalam 1 pohon) -->
+            <path d="M68,88 Q82,55 103,73" fill="none" stroke="#16a34a" stroke-width="2"/>
+            <polygon points="105,75 98,73 103,68" fill="#16a34a"/>
+            <text x="82" y="52" font-size="12" font-weight="bold" fill="#15803d">(3)</text>
+
+            <!-- Panah (1): Alogami (antar pohon berbeda satu jenis) -->
+            <path d="M118,75 Q200,15 280,75" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+            <polygon points="282,77 274,75 279,69" fill="#dc2626"/>
+            <text x="198" y="34" font-size="12" font-weight="bold" fill="#b91c1c">(1)</text>
+          </svg>
+          <span class="text-[11px] text-slate-500 mt-1 italic">Gambar 4. Skema macam-macam penyerbukan pada tumbuhan</span>
+        </div>
+      `,
+
+      // Soal No. 16 (Variasi Bab 1 Hal 49 No. 17): Fragmentasi Planaria
+      fragmentasiPlanaria: `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center">
+          <svg viewBox="0 0 380 185" class="w-full max-w-sm h-auto" role="img" aria-label="Reproduksi Vegetatif Planaria">
+            <rect width="380" height="185" rx="12" fill="#f8fafc"/>
+            <!-- Induk Planaria Utuh -->
+            <path d="M65,25 L82,45 L76,145 L65,165 L54,145 L48,45 Z" fill="#fdba74" stroke="#c2410c" stroke-width="2"/>
+            <circle cx="60" cy="42" r="2.2" fill="#0f172a"/>
+            <circle cx="70" cy="42" r="2.2" fill="#0f172a"/>
+            <!-- Garis Potongan -->
+            <line x1="40" y1="62" x2="90" y2="62" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+            <line x1="40" y1="120" x2="90" y2="120" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+
+            <!-- Panah ke Potongan -->
+            <path d="M98,45 L140,38 M98,92 L140,92 M98,140 L140,146" stroke="#475569" stroke-width="2"/>
+
+            <!-- 3 Potongan Tubuh -->
+            <path d="M168,20 L183,38 L179,50 L157,50 L153,38 Z" fill="#fdba74" stroke="#c2410c" stroke-width="1.8"/>
+            <circle cx="164" cy="35" r="2" fill="#0f172a"/><circle cx="172" cy="35" r="2" fill="#0f172a"/>
+
+            <rect x="155" y="72" width="26" height="40" fill="#fdba74" stroke="#c2410c" stroke-width="1.8"/>
+
+            <path d="M156,134 L180,134 L177,152 L168,168 L159,152 Z" fill="#fdba74" stroke="#c2410c" stroke-width="1.8"/>
+
+            <!-- Panah ke 3 Individu Baru -->
+            <path d="M195,38 L245,38 M195,92 L245,92 M195,146 L245,146" stroke="#475569" stroke-width="2"/>
+
+            <!-- 3 Planaria Baru Lengkap -->
+            <g transform="translate(260,12) scale(0.45)">
+              <path d="M40,5 L62,32 L54,110 L40,135 L26,110 L18,32 Z" fill="#fb923c" stroke="#9a3412" stroke-width="3"/>
+              <circle cx="34" cy="28" r="3" fill="#0f172a"/><circle cx="46" cy="28" r="3" fill="#0f172a"/>
+            </g>
+            <g transform="translate(260,64) scale(0.45)">
+              <path d="M40,5 L62,32 L54,110 L40,135 L26,110 L18,32 Z" fill="#fb923c" stroke="#9a3412" stroke-width="3"/>
+              <circle cx="34" cy="28" r="3" fill="#0f172a"/><circle cx="46" cy="28" r="3" fill="#0f172a"/>
+            </g>
+            <g transform="translate(260,116) scale(0.45)">
+              <path d="M40,5 L62,32 L54,110 L40,135 L26,110 L18,32 Z" fill="#fb923c" stroke="#9a3412" stroke-width="3"/>
+              <circle cx="34" cy="28" r="3" fill="#0f172a"/><circle cx="46" cy="28" r="3" fill="#0f172a"/>
+            </g>
+            <text x="190" y="179" font-size="11" fill="#475569" font-weight="bold" text-anchor="middle">Perkembangbiakan pada Cacing Pipih (Planaria)</text>
+          </svg>
+        </div>
+      `
+    };
+
+    // =========================================================================
+    // 2. BANK 45 SOAL PILIHAN GANDA (LENGKAP DENGAN MEDIA & PEMBAHASAN)
+    // =========================================================================
+    const QUESTIONS = [
+      // ==================== BAB 1: SISTEM REPRODUKSI (1 - 15) ====================
+      {
+        id: 1,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        text: "Kemampuan organisme untuk menghasilkan keturunan guna melestarikan jenisnya disebut ....",
+        options: ["adaptasi", "reproduksi", "respirasi", "regenerasi"],
+        answer: 1, // B
+        explanation: "Reproduksi (perkembangbiakan) adalah kemampuan makhluk hidup untuk menghasilkan keturunan baru agar jenisnya tetap lestari."
+      },
+      {
+        id: 2,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        text: "Organ berikut yang tidak termasuk ke dalam sistem reproduksi pada pria adalah ....",
+        options: ["kantong kemih", "testis", "penis", "vas deferens"],
+        answer: 0, // A
+        explanation: "Kantong kemih (vesika urinaria) merupakan bagian dari sistem ekskresi (perkemihan) untuk menampung urine sementara, bukan organ reproduksi."
+      },
+      {
+        id: 3,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        text: "Tempat pembentukan sel sperma (spermatogenesis) secara spesifik di dalam testis adalah ....",
+        options: ["kelenjar prostat", "epididimis", "tubulus seminiferus", "skrotum"],
+        answer: 2, // C
+        explanation: "Di dalam testis terdapat saluran-saluran halus berliku yang disebut tubulus seminiferus sebagai tempat berlangsungnya proses pembentukan sperma."
+      },
+      {
+        id: 4,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        text: "Organ reproduksi pria yang berfungsi mengatur suhu yang sesuai untuk perkembangan sperma dan merupakan kantong pelindung testis adalah ....",
+        options: ["kantong kemih", "duktus epididimis", "skrotum", "kelenjar prostat"],
+        answer: 2, // C
+        explanation: "Skrotum adalah kantong kulit yang membungkus testis dan berperan menjaga suhu testis sekitar 2°C lebih rendah dari suhu tubuh agar spermatogenesis optimal."
+      },
+      {
+        id: 5,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        media: SVG_ASSETS.reproduksiPria,
+        text: "Perhatikan gambar sistem reproduksi pria di atas! Nama organ yang ditunjuk oleh huruf X dan fungsinya yang tepat adalah ....",
+        options: [
+          "kantong sperma, untuk menampung sperma sebelum dikeluarkan",
+          "testis, menghasilkan sel sperma dan hormon testosteron",
+          "vas deferens, menyalurkan sperma dari epididimis ke kantong sperma",
+          "duktus epididimis, tempat penyimpanan sementara dan pematangan sperma"
+        ],
+        answer: 1, // B
+        explanation: "Huruf X menunjuk pada testis yang berfungsi memproduksi sel kelamin jantan (sperma) serta hormon kelamin pria (testosteron)."
+      },
+      {
+        id: 6,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        text: "Informasi genetik (DNA) yang akan diwariskan dari ayah kepada keturunannya terdapat pada bagian ....",
+        options: ["ekor sperma", "kepala sperma", "skrotum", "kelenjar prostat"],
+        answer: 1, // B
+        explanation: "Kepala sperma mengandung inti sel (nukleus) yang menyimpan materi genetik (kromosom haploid) untuk diwariskan saat membuahi ovum."
+      },
+      {
+        id: 7,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        media: SVG_ASSETS.reproduksiWanita,
+        text: "Perhatikan gambar organ reproduksi wanita di atas! Sel telur (ovum) manusia dibuat pada organ yang ditunjuk oleh nomor ....",
+        options: ["1", "2", "3", "4"],
+        answer: 0, // A
+        explanation: "Nomor 1 adalah ovarium (indung telur) tempat oogenesis berlangsung; nomor 2 adalah infundibulum/tuba fallopi; nomor 3 uterus; dan nomor 4 vagina."
+      },
+      {
+        id: 8,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        text: "Peristiwa ovulasi pada siklus menstruasi wanita adalah peristiwa ....",
+        options: [
+          "terlepasnya ovum yang sudah matang dari ovarium",
+          "meluruhnya dinding endometrium rahim",
+          "meleburnya inti sel sperma dan ovum di oviduk",
+          "menempelnya embrio pada dinding uterus"
+        ],
+        answer: 0, // A
+        explanation: "Ovulasi merupakan proses pelepasan sel telur (ovum) yang telah matang dari folikel di dalam ovarium menuju tuba fallopi."
+      },
+      {
+        id: 9,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        text: "Pembuahan (fertilisasi) sel telur oleh sel sperma pada manusia normalnya terjadi di dalam ....",
+        options: ["uterus (rahim)", "vagina", "ovarium", "oviduk (tuba fallopi)"],
+        answer: 3, // D
+        explanation: "Fertilisasi terjadi di saluran telur yang disebut oviduk atau tuba fallopi sebelum zigot bergerak menuju rahim."
+      },
+      {
+        id: 10,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        text: "Zigot merupakan hasil peleburan ovum dan sperma yang akan membelah tumbuh kemudian menempel (implantasi) di dinding uterus dalam bentuk ....",
+        options: ["janin", "fetus", "embrio", "bayi"],
+        answer: 2, // C
+        explanation: "Zigot mengalami pembelahan mitosis menjadi morula, blastula, lalu menempel di dinding endometrium rahim sebagai embrio."
+      },
+      {
+        id: 11,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: true,
+        media: SVG_ASSETS.cocorBebek,
+        text: "Perhatikan gambar tumbuhan di atas! Tumbuhan cocor bebek berkembang biak menggunakan tunas adventif. Definisi yang tepat dari tunas adventif adalah ....",
+        options: [
+          "tunas yang hanya tumbuh pada bagian ujung batang utama",
+          "tunas yang tumbuh khusus pada ruas batang dan ketiak daun",
+          "tunas yang tumbuh bukan pada ujung batang maupun ketiak daun (misalnya tepi daun atau akar)",
+          "tunas yang muncul akibat hasil okulasi dan penyambungan batang"
+        ],
+        answer: 2, // C
+        explanation: "Tunas adventif adalah tunas liar yang tumbuh tidak pada ujung batang dan ketiak daun, melainkan pada tepi daun (cocor bebek) atau akar (sukun, cemara)."
+      },
+      {
+        id: 12,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        media: SVG_ASSETS.strukturBunga,
+        text: "Perhatikan gambar bagian bunga di atas! Bunga merupakan alat reproduksi generatif pada tumbuhan Angiospermae. Bagian yang berperan sebagai alat kelamin bunga ditunjukkan oleh nomor ....",
+        options: ["(1) dan (2)", "(1) dan (3)", "(2) dan (4)", "(3) dan (4)"],
+        answer: 2, // C
+        explanation: "Nomor (2) adalah kepala putik (alat kelamin betina) dan nomor (4) adalah kepala sari/benang sari (alat kelamin jantan). Sedangkan (1) mahkota dan (3) bakal biji."
+      },
+      {
+        id: 13,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        media: SVG_ASSETS.pembuahanBunga,
+        text: "Perhatikan diagram reproduksi pada bunga di atas! Pasangan yang tepat antara organ reproduksi (1), (2) dan struktur sel kelamin A, B yang dihasilkan adalah ....",
+        options: [
+          "(1) menghasilkan A, dan (2) berada di dalam B",
+          "(1) menghasilkan B, dan (2) menghasilkan A",
+          "(1) dan (2) sama-sama menghasilkan A",
+          "A dihasilkan oleh B, sedangkan (2) menghasilkan (1)"
+        ],
+        answer: 0, // A
+        explanation: "Organ (1) adalah kepala sari yang menghasilkan butir serbuk sari (A), sedangkan (2) adalah bakal biji yang terlindungi di dalam putik (B)."
+      },
+      {
+        id: 14,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: true,
+        media: SVG_ASSETS.umbiKentang,
+        text: "Perhatikan gambar tanaman kentang di atas! Cara reproduksi vegetatif alami yang tepat pada tumbuhan tersebut adalah ....",
+        options: ["umbi akar", "umbi batang", "rizoma (akar tinggal)", "stolon (geragih)"],
+        answer: 1, // B
+        explanation: "Kentang menyimpan cadangan makanan di bagian batang yang menggembung di dalam tanah dan memiliki mata tunas, sehingga disebut umbi batang."
+      },
+      {
+        id: 15,
+        chapter: "Bab 1: Sistem Reproduksi",
+        hots: false,
+        media: SVG_ASSETS.skemaPenyerbukan,
+        text: "Perhatikan skema penyerbukan pada gambar di atas! Penyerbukan tetangga (geitonogami) dan penyerbukan sendiri (autogami) secara berurutan ditunjukkan oleh nomor ....",
+        options: ["(1) dan (3)", "(2) dan (3)", "(3) dan (2)", "(3) dan (1)"],
+        answer: 2, // C
+        explanation: "Nomor (3) menunjukkan serbuk sari jatuh ke kepala putik bunga lain dalam satu tumbuhan (geitonogami), sedangkan nomor (2) terjadi dalam satu bunga yang sama (autogami)."
+      },
+
+      // ==================== BAB 2: PEWARISAN SIFAT (16 - 30) ====================
+      {
+        id: 16,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Perhatikan bagian-bagian tumbuhan berikut:\n(1) Ujung batang\n(2) Tunas ketiak\n(3) Putik\n(4) Benang sari\nKromosom kelamin (gonosom/sel gamet) pada tumbuhan terdapat pada bagian nomor ....",
+        options: ["(1) dan (2)", "(1) dan (3)", "(2) dan (3)", "(3) dan (4)"],
+        answer: 3, // D
+        explanation: "Sel kelamin (gamet) tumbuhan dibentuk di dalam alat reproduksi generatif, yaitu putik (menghasilkan ovum) dan benang sari (menghasilkan serbuk sari)."
+      },
+      {
+        id: 17,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Perhatikan beberapa pernyataan mengenai materi genetik berikut:\n(1) Gen menentukan sifat yang tidak diwariskan kepada keturunannya.\n(2) Gen merupakan satuan-satuan kecil penyusun kromosom (segmen DNA).\n(3) Gen menentukan sifat pada suatu individu yang diwariskan kepada keturunannya.\n(4) Gen merupakan kumpulan kromosom-kromosom dalam inti sel.\nPernyataan yang tepat berkaitan dengan gen adalah nomor ....",
+        options: ["(1) dan (2)", "(1) dan (4)", "(2) dan (3)", "(2) dan (4)"],
+        answer: 2, // C
+        explanation: "Gen adalah unit terkecil materi genetik pada lokus kromosom yang membawa informasi penentu sifat untuk diwariskan kepada keturunannya."
+      },
+      {
+        id: 18,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Contoh susunan genetik individu yang bersifat heterozigot pada kedua pasangan alelnya ditunjukkan oleh genotipe ....",
+        options: ["AABB", "aabb", "AAbb", "AaBb"],
+        answer: 3, // D
+        explanation: "Individu heterozigot memiliki pasangan alel yang berbeda (satu dominan dan satu resesif), yaitu Aa dan Bb (AaBb)."
+      },
+      {
+        id: 19,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Individu dengan genotipe AABbCcDd memiliki macam gamet sebanyak ....",
+        options: ["2 macam", "4 macam", "6 macam", "8 macam"],
+        answer: 3, // D
+        explanation: "Rumus jumlah macam gamet = 2ⁿ, dengan n adalah jumlah pasangan alel heterozigot. Pada AABbCcDd terdapat 3 alel heterozigot (Bb, Cc, Dd), maka 2³ = 8 macam gamet."
+      },
+      {
+        id: 20,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Warna biji gandum merah ditentukan oleh gen polimeri M₁ dan M₂. Persilangan biji gandum merah dengan sesamanya menghasilkan keturunan F₂ dengan rasio 15 gandum biji merah dan 1 gandum biji putih. Genotipe kedua parentalnya (P₁) adalah ....",
+        options: [
+          "M₁M₁m₂m₂ × M₁M₁m₂m₂",
+          "M₁m₁M₂m₂ × M₁m₁M₂m₂",
+          "M₁M₁m₂m₂ × m₁m₁m₂m₂",
+          "M₁m₁M₂m₂ × m₁m₁m₂m₂"
+        ],
+        answer: 1, // B
+        explanation: "Rasio 15 : 1 (total 16 kombinasi) merupakan ciri khas penyimpangan semu hukum Mendel peristiwa polimeri dari persilangan dihibrid heterozigot M₁m₁M₂m₂ × M₁m₁M₂m₂."
+      },
+      {
+        id: 21,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Perhatikan pernyataan sifat pada manusia berikut:\n(1) Adi memiliki tubuh tinggi dan kurus, sedangkan Ari bertubuh pendek dan gemuk.\n(2) Sesil memiliki rambut lurus cokelat, sedangkan Denada berambut keriting hitam.\n(3) Ena memiliki golongan darah AB (IᴬIᴮ), sedangkan Fira bergolongan darah O (IᴼIᴼ).\n(4) Gina memiliki warna mata hitam, sedangkan Hana bermata cokelat terang.\nBerdasarkan contoh tersebut, pernyataan yang secara langsung mencerminkan susunan genotipe adalah nomor ....",
+        options: ["(1)", "(2)", "(3)", "(4)"],
+        answer: 2, // C
+        explanation: "Tinggi badan, bentuk rambut, dan warna mata adalah sifat fisik tampak (fenotipe), sedangkan sistem golongan darah ABO langsung menggambarkan komposisi alel genotipe (IᴬIᴮ dan IᴼIᴼ)."
+      },
+      {
+        id: 22,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        media: `
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-800 font-bold">
+                <tr>
+                  <th class="p-3 border-b border-r border-slate-200">No. Pembeda</th>
+                  <th class="p-3 border-b border-r border-slate-200">Genotipe</th>
+                  <th class="p-3 border-b border-slate-200">Fenotipe</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td class="p-3 border-r border-slate-200 font-semibold">(1) Definisi</td>
+                  <td class="p-3 border-r border-slate-200">Susunan gen yang diwariskan oleh induk kepada keturunannya.</td>
+                  <td class="p-3">Suatu karakteristik yang dapat diamati pada suatu makhluk hidup.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 border-r border-slate-200 font-semibold">(2) Cara mengamati</td>
+                  <td class="p-3 border-r border-slate-200">Sangat kompleks, dengan melakukan tes biologis/DNA khusus.</td>
+                  <td class="p-3">Sederhana, dengan melihat ciri-ciri fisik makhluk hidup.</td>
+                </tr>
+                <tr class="bg-amber-50/40">
+                  <td class="p-3 border-r border-slate-200 font-semibold">(3) Sifat/Bentuk</td>
+                  <td class="p-3 border-r border-slate-200">Bisa berubah-ubah sepanjang hidupnya.</td>
+                  <td class="p-3">Tidak akan berubah seumur hidup.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 border-r border-slate-200 font-semibold">(4) Contoh</td>
+                  <td class="p-3 border-r border-slate-200">Orang kembar identik memiliki susunan gen sama.</td>
+                  <td class="p-3">Orang kembar identik bisa memiliki bentuk tubuh berbeda.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        text: "Berdasarkan tabel perbandingan genotipe dan fenotipe di atas, informasi yang TIDAK TEPAT ditunjukkan oleh nomor ....",
+        options: ["(1)", "(2)", "(3)", "(4)"],
+        answer: 2, // C
+        explanation: "Pernyataan nomor (3) terbalik: genotipe bersifat tetap (tidak berubah) seumur hidup karena merupakan susunan DNA, sedangkan fenotipe dapat berubah dipengaruhi faktor lingkungan."
+      },
+      {
+        id: 23,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Pada tanaman tomat, gen B menentukan buah bulat dominan terhadap gen b (buah lonjong), dan gen R menentukan warna merah dominan terhadap gen r (warna kuning). Fenotipe yang tepat dari tanaman tomat dengan genotipe BbRR adalah ....",
+        options: [
+          "bentuk bulat warna merah",
+          "bentuk bulat warna kuning",
+          "bentuk lonjong warna merah",
+          "bentuk lonjong warna kuning"
+        ],
+        answer: 0, // A
+        explanation: "Genotipe Bb mengandung alel dominan B (bulat) dan RR mengandung alel dominan R (merah), sehingga fenotipenya adalah bentuk bulat warna merah."
+      },
+      {
+        id: 24,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: true,
+        text: "Suatu individu memiliki genotipe TtBb. Sifat tubuh tinggi (T) dominan terhadap tubuh pendek (t), dan warna rambut hitam (B) dominan terhadap rambut cokelat (b). Perhatikan poin-poin berikut:\n(1) Pasangan alelnya bersifat homozigot.\n(2) Pasangan alelnya bersifat heterozigot.\n(3) Jumlah macam gamet yang dihasilkan adalah 2.\n(4) Jumlah macam gamet yang dihasilkan adalah 4.\n(5) Fenotipe individu tersebut bertubuh pendek rambut hitam.\n(6) Fenotipe individu tersebut bertubuh tinggi rambut hitam.\nPoin-poin yang tepat adalah nomor ....",
+        options: [
+          "(1), (3), dan (5)",
+          "(1), (4), dan (6)",
+          "(2), (4), dan (5)",
+          "(2), (4), dan (6)"
+        ],
+        answer: 3, // D
+        explanation: "Genotipe TtBb terdiri dari pasangan alel heterozigot (poin 2), menghasilkan 2² = 4 macam gamet yaitu TB, Tb, tB, tb (poin 4), dan mengekspresikan fenotipe dominan tinggi rambut hitam (poin 6)."
+      },
+      {
+        id: 25,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: true,
+        text: "Perhatikan pernyataan-pernyataan tentang persilangan berikut:\n(1) Persilangan dengan satu sifat beda\n(2) Persilangan dengan dua sifat beda\n(3) Menentukan macam gamet\n(4) Menentukan fenotipe dan genotipe keturunan\nManakah pernyataan yang tepat untuk membedakan serta menyamakan persilangan monohibrid dan dihibrid?",
+        options: [
+          "Perbedaan: Monohibrid (1), Dihibrid (2) | Persamaan: Keduanya mencakup (3) dan (4)",
+          "Perbedaan: Monohibrid (2), Dihibrid (1) | Persamaan: Keduanya mencakup (3) dan (4)",
+          "Perbedaan: Monohibrid (1) dan (3), Dihibrid (2) | Persamaan: Hanya (4)",
+          "Perbedaan: Monohibrid (3), Dihibrid (4) | Persamaan: Keduanya mencakup (1) dan (2)"
+        ],
+        answer: 0, // A
+        explanation: "Perbedaan mendasar adalah jumlah sifat beda yang diamati (monohibrid = 1 sifat beda, dihibrid = 2 sifat beda), sedangkan persamaannya sama-sama menentukan gamet, genotipe, dan fenotipe."
+      },
+      {
+        id: 26,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Jika L adalah gen yang menentukan daun lurus dan l adalah gen daun menggulung. Persilangan antara tanaman berdaun lurus (LL) dan tanaman berdaun menggulung (ll) menghasilkan F₁ (Ll), lalu sesama F₁ disilangkan. Keturunan F₂ yang dihasilkan memiliki fenotipe ....",
+        options: [
+          "100% berdaun lurus",
+          "100% berdaun menggulung",
+          "75% berdaun lurus dan 25% berdaun menggulung",
+          "50% berdaun lurus dan 50% berdaun menggulung"
+        ],
+        answer: 2, // C
+        explanation: "Persilangan Ll × Ll menghasilkan genotipe 1 LL : 2 Ll : 1 ll, sehingga perbandingan fenotipe F₂ adalah 3 berdaun lurus (75%) : 1 berdaun menggulung (25%)."
+      },
+      {
+        id: 27,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Seorang petani buah menyilangkan tanaman mangga berbuah besar rasa masam (BBmm) dengan tanaman mangga berbuah kecil rasa manis (bbMM). Sifat buah besar (B) dan manis (M) adalah dominan. Jika keturunan pertama (F₁) disilangkan dengan sesamanya, proporsi keturunan F₂ yang bersifat buah besar rasa manis adalah ....",
+        options: ["3/16", "4/16", "9/16", "12/16"],
+        answer: 2, // C
+        explanation: "F₁ bergenotipe BbMm. Persilangan BbMm × BbMm menghasilkan rasio fenotipe F₂ = 9 Besar Manis : 3 Besar Masam : 3 Kecil Manis : 1 Kecil Masam. Jadi, proporsi besar manis adalah 9/16."
+      },
+      {
+        id: 28,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Jika gen B = bulat, K = kuning, b = kisut, dan k = hijau, persilangan antara individu bulat kuning (BbKk) dengan sesamanya akan menghasilkan macam genotipe sebanyak ....",
+        options: ["3 macam", "4 macam", "9 macam", "16 macam"],
+        answer: 2, // C
+        explanation: "Persilangan dihibrid BbKk × BbKk memiliki 16 kombinasi gamet yang terkelompok ke dalam 9 macam genotipe berbeda (BBKK, BBKk, BBkk, BbKK, BbKk, Bbkk, bbKK, bbKk, bbkk)."
+      },
+      {
+        id: 29,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Pada kelapa, sifat batang tidak tinggi (T) dominan terhadap batang tinggi (t), dan sifat buah banyak (B) dominan terhadap buah sedikit (b). Jika persilangan antara dua pohon kelapa menghasilkan keturunan F₂ dengan rasio fenotipe 9 : 3 : 3 : 1, maka genotipe kedua induk F₁ yang disilangkan adalah ....",
+        options: ["TTBB × ttbb", "TtBb × TtBb", "TTbb × ttBB", "Ttbb × ttBb"],
+        answer: 1, // B
+        explanation: "Rasio fenotipe 9 : 3 : 3 : 1 pada persilangan dihibrid selalu dihasilkan dari persilangan dua individu yang sama-sama heterozigot ganda, yaitu TtBb × TtBb."
+      },
+      {
+        id: 30,
+        chapter: "Bab 2: Pewarisan Sifat",
+        hots: false,
+        text: "Jika seorang pria bergolongan darah A heterozigot (IᴬIᴼ) menikah dengan wanita bergolongan darah B homozigot (IᴮIᴮ), maka kemungkinan perbandingan golongan darah keturunannya adalah ....",
+        options: [
+          "golongan AB : golongan B = 1 : 1",
+          "semua anak bergolongan darah AB",
+          "golongan AB : golongan B = 2 : 1",
+          "golongan A : golongan B : golongan AB : golongan O = 1 : 1 : 1 : 1"
+        ],
+        answer: 0, // A
+        explanation: "Gamet pria: Iᴬ dan Iᴼ; gamet wanita: Iᴮ. Hasil persilangan: IᴬIᴮ (golongan AB) dan IᴮIᴼ (golongan B) dengan rasio 1 : 1."
+      },
+
+      // ==================== BAB 3: BIOTEKNOLOGI (31 - 45) ====================
+      {
+        id: 31,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        text: "Berikut ini merupakan dampak negatif dari perkembangan bioteknologi modern (seperti pelepasan organisme transgenik secara bebas ke alam) yang mungkin timbul terhadap lingkungan adalah ....",
+        options: [
+          "terjadinya bencana alam tektonik",
+          "meningkatnya kadar oksigen di atmosfer",
+          "terganggunya keseimbangan ekosistem dan berkurangnya plasma nutfah alami",
+          "berkurangnya kebutuhan pangan penduduk dunia"
+        ],
+        answer: 2, // C
+        explanation: "Budidaya tanaman/organisme transgenik secara monokultur dapat menggeser varietas lokal, memunculkan hama super, dan mengganggu keseimbangan ekosistem."
+      },
+      {
+        id: 32,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        media: `
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-800 font-bold">
+                <tr>
+                  <th class="p-2.5 border-b border-r border-slate-200">No.</th>
+                  <th class="p-2.5 border-b border-r border-slate-200">Nama Tokoh / Ilmuwan</th>
+                  <th class="p-2.5 border-b border-slate-200">Hasil Penemuan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(1)</td><td class="p-2.5 border-r border-slate-200">Gregor Johann Mendel</td><td class="p-2.5">Hukum pewarisan sifat / genetika</td></tr>
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(2)</td><td class="p-2.5 border-r border-slate-200">F.C. Steward</td><td class="p-2.5">Metode kultur jaringan tumbuhan</td></tr>
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(3)</td><td class="p-2.5 border-r border-slate-200">Louis Pasteur</td><td class="p-2.5">Teknik inseminasi buatan pada hewan</td></tr>
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(4)</td><td class="p-2.5 border-r border-slate-200">Edward Jenner</td><td class="p-2.5">Kloning domba Dolly</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        text: "Perhatikan tabel di atas! Pasangan yang tepat antara ilmuwan dan hasil penemuannya ditunjukkan oleh nomor ....",
+        options: ["(1) dan (2)", "(1) dan (3)", "(2) dan (4)", "(3) dan (4)"],
+        answer: 0, // A
+        explanation: "Gregor Mendel adalah Bapak Genetika (1), dan F.C. Steward membuktikan sifat totipotensi sel melalui metode kultur jaringan (2). Louis Pasteur menemukan pasteurisasi dan Edward Jenner menemukan vaksin cacar."
+      },
+      {
+        id: 33,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        text: "Perhatikan daftar produk-produk berikut:\n(1) Tahu\n(2) Tempe\n(3) Agar-agar\n(4) Yoghurt\n(5) Kecap\nProduk makanan dan minuman yang pembuatannya memanfaatkan aktivitas mikroorganisme (bioteknologi konvensional) adalah nomor ....",
+        options: [
+          "(1), (2), dan (3)",
+          "(1), (2), dan (5)",
+          "(2), (3), dan (4)",
+          "(2), (4), dan (5)"
+        ],
+        answer: 3, // D
+        explanation: "Tempe (Rhizopus oryzae), yoghurt (Lactobacillus bulgaricus), dan kecap (Aspergillus wentii) dibuat dengan fermentasi mikroorganisme. Tahu dibuat melalui penggumpalan protein kedelai secara kimiawi/fisik tanpa fermentasi mikroba."
+      },
+      {
+        id: 34,
+        chapter: "Bab 3: Bioteknologi",
+        hots: true,
+        text: "Keunggulan utama produk tempe kedelai dibandingkan bahan bakunya yang berupa biji kacang kedelai rebus adalah ....",
+        options: [
+          "harganya jauh lebih murah daripada kedelai mentah",
+          "proteinnya telah diurai jamur menjadi asam amino sehingga lebih mudah dicerna tubuh",
+          "kadar lemak jenuhnya meningkat drastis",
+          "dapat disimpan hingga bertahun-tahun tanpa pendingin"
+        ],
+        answer: 1, // B
+        explanation: "Enzim protease yang dihasilkan kapang Rhizopus oryzae menguraikan protein kompleks kedelai menjadi peptida pendek dan asam amino bebas sehingga lebih mudah diserap dan dicerna."
+      },
+      {
+        id: 35,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        text: "Usaha manusia untuk menghasilkan varietas atau spesies baru yang bersifat unggul dengan cara menyilangkan dua individu berbeda yang memiliki sifat-sifat unggul dinamakan ....",
+        options: ["hibridisasi", "transgenik", "bayi tabung", "kloning"],
+        answer: 0, // A
+        explanation: "Hibridisasi (pembastaran) adalah perkawinan silang antara dua individu berbeda varietas/sifat untuk menggabungkan sifat unggul keduanya pada keturunannya."
+      },
+      {
+        id: 36,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        text: "Perhatikan contoh-contoh produk berikut:\n(1) Bayi tabung (fertilisasi in vitro)\n(2) Pembuatan tempe kedelai\n(3) Rekombinasi gen (DNA rekombinan)\n(4) Pembuatan yoghurt\n(5) Pembuatan hormon insulin menggunakan bakteri Escherichia coli\n(6) Pembuatan roti dengan ragi\nBerdasarkan contoh tersebut, yang merupakan penerapan bioteknologi modern adalah nomor ....",
+        options: [
+          "(1), (2), dan (3)",
+          "(1), (3), dan (5)",
+          "(2), (4), dan (6)",
+          "(4), (5), dan (6)"
+        ],
+        answer: 1, // B
+        explanation: "Bayi tabung (1), rekombinasi gen (3), dan produksi insulin melalui rekayasa genetika E. coli (5) menggunakan teknik molekuler dan peralatan canggih khas bioteknologi modern."
+      },
+      {
+        id: 37,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        text: "Perhatikan beberapa pernyataan aktivitas berikut:\n(1) Bercocok tanam tanpa media tanah (hidroponik).\n(2) Pembuatan tempe menggunakan jamur Rhizopus.\n(3) Meradiasi biji-bijian dengan gelombang elektromagnetik untuk mutasi unggul.\n(4) Pembuatan tahu dari sari biji kacang kedelai.\n(5) Perbanyakan bibit tanaman secara kultur jaringan.\n(6) Pembuatan tape dari singkong.\nDari pernyataan tersebut, yang merupakan terapan bioteknologi modern adalah nomor ....",
+        options: [
+          "(1), (2), dan (3)",
+          "(1), (3), dan (5)",
+          "(2), (3), dan (5)",
+          "(3), (5), dan (6)"
+        ],
+        answer: 1, // B
+        explanation: "Hidroponik modern terkontrol nutrisi (1), pemuliaan tanaman dengan radiasi mutasi (3), dan kultur jaringan (5) termasuk terapan bioteknologi modern."
+      },
+      {
+        id: 38,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        text: "Perhatikan fase-fase perkembangan dalam teknik kultur jaringan tumbuhan berikut:\n(1) Kalus\n(2) Planlet\n(3) Eksplan\n(4) Tanaman dewasa\nUrutan tahapan perkembangan yang benar dalam kultur jaringan adalah ....",
+        options: [
+          "(1) - (3) - (2) - (4)",
+          "(2) - (1) - (3) - (4)",
+          "(3) - (1) - (2) - (4)",
+          "(4) - (2) - (1) - (3)"
+        ],
+        answer: 2, // C
+        explanation: "Potongan jaringan tumbuhan steril (eksplan = 3) ditanam pada media agar hingga membentuk gumpalan sel belum terdiferensiasi (kalus = 1), lalu tumbuh menjadi tanaman kecil lengkap (planlet = 2), dan diaklimatisasi menjadi tanaman dewasa (4)."
+      },
+      {
+        id: 39,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        text: "Manfaat utama penerapan teknik kultur jaringan pada bidang pertanian adalah untuk memperoleh bibit unggul yang seragam ....",
+        options: [
+          "dengan sifat genetik yang selalu berubah-ubah",
+          "hanya pada musim penghujan saja",
+          "dalam jumlah banyak dan waktu yang relatif singkat",
+          "tanpa memerlukan media nutrisi sama sekali"
+        ],
+        answer: 2, // C
+        explanation: "Kultur jaringan memanfaatkan sifat totipotensi sel tumbuhan untuk menghasilkan ribuan bibit identik dengan induknya (seragam) dalam waktu singkat tanpa tergantung musim."
+      },
+      {
+        id: 40,
+        chapter: "Bab 3: Bioteknologi",
+        hots: true,
+        media: `
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-800 font-bold">
+                <tr>
+                  <th class="p-2.5 border-b border-r border-slate-200">No.</th>
+                  <th class="p-2.5 border-b border-r border-slate-200">Nama Produk</th>
+                  <th class="p-2.5 border-b border-slate-200">Manfaat / Kegunaan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(1)</td><td class="p-2.5 border-r border-slate-200">Insulin</td><td class="p-2.5">(A) Menghasilkan organisme bersifat unggul</td></tr>
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(2)</td><td class="p-2.5 border-r border-slate-200">Vaksin</td><td class="p-2.5">(B) Antibiotik, melawan infeksi bakteri penyakit</td></tr>
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(3)</td><td class="p-2.5 border-r border-slate-200">Penisilin</td><td class="p-2.5">(C) Meningkatkan kekebalan tubuh spesifik</td></tr>
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(4)</td><td class="p-2.5 border-r border-slate-200">Organisme transgenik</td><td class="p-2.5">(D) Mengatur kadar gula darah penderita diabetes</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        text: "Pasangan nama produk bioteknologi dan kegunaannya yang benar berdasarkan tabel di atas adalah ....",
+        options: [
+          "(1)-(A), (2)-(B), (3)-(C), (4)-(D)",
+          "(1)-(B), (2)-(C), (3)-(D), (4)-(A)",
+          "(1)-(C), (2)-(D), (3)-(A), (4)-(B)",
+          "(1)-(D), (2)-(C), (3)-(B), (4)-(A)"
+        ],
+        answer: 3, // D
+        explanation: "Insulin mengatur kadar gula darah (1-D); Vaksin merangsang kekebalan tubuh (2-C); Penisilin adalah antibiotik penghambat bakteri (3-B); dan Organisme transgenik menghasilkan makhluk hidup unggul (4-A)."
+      },
+      {
+        id: 41,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        text: "Acar atau sayuran fermentasi dibuat dengan bantuan bakteri Streptococcus sp. atau Lactobacillus sp. Bakteri-bakteri tersebut berfungsi untuk mengubah .... menjadi ....",
+        options: [
+          "asam laktat menjadi glukosa",
+          "zat gula menjadi asam laktat",
+          "glukosa menjadi asam cuka",
+          "glukosa menjadi alkohol dan gas CO₂"
+        ],
+        answer: 1, // B
+        explanation: "Bakteri asam laktat (Lactobacillus sp. dan Streptococcus sp.) memfermentasi gula pada sayuran menjadi asam laktat yang memberi rasa asam segar sekaligus mengawetkan makanan."
+      },
+      {
+        id: 42,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        text: "Berikut ini yang BUKAN merupakan keuntungan pengawetan bahan makanan dengan teknik radiasi (iradiasi pangan) adalah ....",
+        options: [
+          "warna makanan berubah menjadi jauh lebih mencolok dan menarik",
+          "memperpanjang masa simpan bahan pangan",
+          "sifat dan kandungan gizi bahan makanan tidak banyak berubah",
+          "tidak meninggalkan residu bahan pengawet kimia"
+        ],
+        answer: 0, // A
+        explanation: "Iradiasi pangan bertujuan membunuh mikroba pembusuk dan menghambat pertunasan umbi tanpa mengubah wujud/warna makanan dan tanpa residu kimia, bukan membuat makanan lebih mencolok."
+      },
+      {
+        id: 43,
+        chapter: "Bab 3: Bioteknologi",
+        hots: true,
+        text: "Perhatikan pernyataan-pernyataan berikut:\n(1) Meningkatkan nilai gizi dan daya cerna.\n(2) Harga bahan baku selalu menjadi jauh lebih murah.\n(3) Cita rasa menjadi lebih enak dan khas.\n(4) Warna makanan menjadi sangat mencolok.\n(5) Masa penyimpanan menjadi lebih tahan lama.\n(6) Proses pembuatan selalu lebih cepat daripada memasak biasa.\nKeuntungan yang berhubungan dengan proses fermentasi pada bahan makanan ditunjukkan oleh nomor ....",
+        options: [
+          "(1), (2), dan (3)",
+          "(1), (3), dan (5)",
+          "(2), (4), dan (6)",
+          "(4), (5), dan (6)"
+        ],
+        answer: 1, // B
+        explanation: "Fermentasi meningkatkan nilai gizi/vitamin (1), membentuk cita rasa serta aroma khas yang lezat (3), dan memperpanjang masa simpan berkat asam/alkohol yang menghambat pembusuk (5)."
+      },
+      {
+        id: 44,
+        chapter: "Bab 3: Bioteknologi",
+        hots: false,
+        media: `
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-800 font-bold">
+                <tr>
+                  <th class="p-2.5 border-b border-r border-slate-200">No.</th>
+                  <th class="p-2.5 border-b border-r border-slate-200">Mikroorganisme</th>
+                  <th class="p-2.5 border-b border-slate-200">Produk Pangan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(1)</td><td class="p-2.5 border-r border-slate-200 italic">Rhizopus oryzae</td><td class="p-2.5">(A) Nata de coco</td></tr>
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(2)</td><td class="p-2.5 border-r border-slate-200 italic">Aspergillus wentii</td><td class="p-2.5">(B) Roti</td></tr>
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(3)</td><td class="p-2.5 border-r border-slate-200 italic">Saccharomyces cerevisiae</td><td class="p-2.5">(C) Kecap</td></tr>
+                <tr><td class="p-2.5 border-r border-slate-200 font-semibold">(4)</td><td class="p-2.5 border-r border-slate-200 italic">Acetobacter xylinum</td><td class="p-2.5">(D) Tempe</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        text: "Pasangan yang tepat antara jenis mikroorganisme dan produk bioteknologi konvensional yang dihasilkannya adalah ....",
+        options: [
+          "(1)-(A), (2)-(B), (3)-(C), (4)-(D)",
+          "(1)-(B), (2)-(A), (3)-(D), (4)-(C)",
+          "(1)-(C), (2)-(D), (3)-(A), (4)-(B)",
+          "(1)-(D), (2)-(C), (3)-(B), (4)-(A)"
+        ],
+        answer: 3, // D
+        explanation: "Rhizopus oryzae → Tempe (1-D); Aspergillus wentii → Kecap (2-C); Saccharomyces cerevisiae → Roti (3-B); dan Acetobacter xylinum → Nata de coco (4-A)."
+      },
+      {
+        id: 45,
+        chapter: "Bab 3: Bioteknologi",
+        hots: true,
+        text: "Seorang peternak sapi lokal menginginkan keturunan sapi dengan kualitas daging unggul, tetapi ia tidak mampu membeli sapi pejantan unggul karena harganya sangat mahal. Langkah bioteknologi yang paling tepat dan efisien dilakukan oleh peternak tersebut adalah ....",
+        options: [
+          "kloning transfer inti sel somatik",
+          "rekayasa genetika penyisipan gen",
+          "inseminasi buatan (kawin suntik)",
+          "mengawinkan secara alami dengan pejantan lokal biasa"
+        ],
+        answer: 2, // C
+        explanation: "Inseminasi buatan (kawin suntik) memungkinkan penyuntikan semen (sperma) beku dari pejantan unggul ke saluran reproduksi sapi betina lokal secara murah, praktis, dan efektif."
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE APLIKASI UJIAN
+    // =========================================================================
+    let studentData = {
+      name: "",
+      className: "",
+      number: "",
+      startTime: null,
+      endTime: null
+    };
+
+    let currentIdx = 0;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+    let userDoubts = new Array(QUESTIONS.length).fill(false);
+    let remainingSeconds = 90 * 60; // 90 menit
+    let timerInterval = null;
+
+    // =========================================================================
+    // 4. FUNGSI NAVIGASI & MODAL CUSTOM (PENGGANTI ALERT/CONFIRM)
+    // =========================================================================
+    function showCustomModal({ title, message, type = "info", buttons = [] }) {
+      const modal = document.getElementById("customModal");
+      const titleEl = document.getElementById("modalTitle");
+      const msgEl = document.getElementById("modalMessage");
+      const actionsEl = document.getElementById("modalActions");
+      const iconWrap = document.getElementById("modalIconWrap");
+
+      titleEl.textContent = title;
+      msgEl.innerHTML = message;
+
+      if (type === "warning") {
+        iconWrap.className = "w-11 h-11 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0";
+      } else if (type === "danger") {
+        iconWrap.className = "w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0";
+      } else {
+        iconWrap.className = "w-11 h-11 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center shrink-0";
+      }
+
+      actionsEl.innerHTML = "";
+      buttons.forEach(btn => {
+        const b = document.createElement("button");
+        b.textContent = btn.label;
+        b.className = btn.className;
+        b.onclick = () => {
+          closeCustomModal();
+          if (btn.onClick) btn.onClick();
+        };
+        actionsEl.appendChild(b);
+      });
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCustomModal() {
+      const modal = document.getElementById("customModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // 5. MULAI UJIAN & TIMER
+    // =========================================================================
+    function startExam(e) {
+      e.preventDefault();
+      const name = document.getElementById("studentName").value.trim();
+      const className = document.getElementById("studentClass").value.trim();
+      const number = document.getElementById("studentNumber").value.trim();
+
+      if (!name || !className || !number) return;
+
+      studentData = {
+        name,
+        className,
+        number,
+        startTime: new Date(),
+        endTime: null
+      };
+
+      // Reset state
+      currentIdx = 0;
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+      userDoubts = new Array(QUESTIONS.length).fill(false);
+      remainingSeconds = 90 * 60;
+
+      // Update Header
+      document.getElementById("headerStudentName").textContent = name;
+      document.getElementById("headerStudentClass").textContent = `Kelas ${className} • Absen ${number}`;
+      document.getElementById("examHeaderStatus").classList.remove("hidden");
+      document.getElementById("examHeaderStatus").classList.add("flex");
+
+      // Ganti Layar
+      document.getElementById("welcomeScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("examScreen").classList.remove("hidden");
+
+      renderQuestionNavGrid();
+      renderQuestion(0);
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          showCustomModal({
+            title: "Waktu Ujian Habis!",
+            message: "Durasi 90 menit telah berakhir. Jawaban Anda otomatis dikumpulkan.",
+            type: "warning",
+            buttons: [
+              {
+                label: "Lihat Laporan Hasil",
+                className: "px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold cursor-pointer",
+                onClick: () => finishExam()
+              }
+            ]
+          });
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+      const secs = Math.max(0, remainingSeconds) % 60;
+      document.getElementById("timerDisplay").textContent =
+        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    // =========================================================================
+    // 6. RENDER SOAL & NAVIGASI NOMOR
+    // =========================================================================
+    function renderQuestion(index) {
+      currentIdx = index;
+      const q = QUESTIONS[index];
+
+      // Badges
+      document.getElementById("questionNumberBadge").textContent = `Soal No. ${q.id}`;
+      document.getElementById("questionChapterBadge").textContent = q.chapter;
+
+      const hotsBadge = document.getElementById("questionHotsBadge");
+      if (q.hots) {
+        hotsBadge.classList.remove("hidden");
+      } else {
+        hotsBadge.classList.add("hidden");
+      }
+
+      // Media (SVG Gambar atau Tabel)
+      const mediaContainer = document.getElementById("questionMediaContainer");
+      if (q.media) {
+        mediaContainer.innerHTML = q.media;
+        mediaContainer.classList.remove("hidden");
+      } else {
+        mediaContainer.innerHTML = "";
+        mediaContainer.classList.add("hidden");
+      }
+
+      // Teks Pertanyaan (mendukung newline \n menjadi <br>)
+      document.getElementById("questionText").innerHTML = q.text.replace(/\n/g, "<br/>");
+
+      // Pilihan Jawaban A, B, C, D
+      const optionsContainer = document.getElementById("optionsContainer");
+      const letters = ["A", "B", "C", "D"];
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach((optText, optIdx) => {
+        const isSelected = userAnswers[index] === optIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => selectOption(optIdx);
+        btn.className = isSelected
+          ? "w-full text-left p-4 rounded-2xl border-2 border-teal-600 bg-teal-50/80 flex items-start gap-3.5 transition shadow-xs cursor-pointer"
+          : "w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-teal-400 hover:bg-slate-50 flex items-start gap-3.5 transition cursor-pointer";
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold shrink-0 ${
+            isSelected ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-700"
+          }">${letters[optIdx]}</span>
+          <span class="text-sm sm:text-base text-slate-800 pt-1 leading-snug">${optText}</span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Status Tombol Sebelumnya / Selanjutnya
+      document.getElementById("btnPrev").disabled = index === 0;
+      const btnNext = document.getElementById("btnNext");
+      if (index === QUESTIONS.length - 1) {
+        btnNext.innerHTML = `<span>Selesai Ujian</span>`;
+        btnNext.onclick = () => openFinishModal();
+        btnNext.className = "flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer";
+      } else {
+        btnNext.innerHTML = `
+          <span>Selanjutnya</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        `;
+        btnNext.onclick = () => nextQuestion();
+        btnNext.className = "flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer";
+      }
+
+      // Status Tombol Ragu-ragu
+      const doubtIcon = document.getElementById("doubtCheckIcon");
+      if (userDoubts[index]) {
+        doubtIcon.innerHTML = `<svg class="w-3 h-3 text-amber-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>`;
+      } else {
+        doubtIcon.innerHTML = "";
+      }
+
+      updateQuestionNavGrid();
+    }
+
+    function selectOption(optIdx) {
+      userAnswers[currentIdx] = optIdx;
+      renderQuestion(currentIdx);
+    }
+
+    function toggleDoubt() {
+      userDoubts[currentIdx] = !userDoubts[currentIdx];
+      renderQuestion(currentIdx);
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) renderQuestion(currentIdx - 1);
+    }
+
+    function nextQuestion() {
+      if (currentIdx < QUESTIONS.length - 1) renderQuestion(currentIdx + 1);
+    }
+
+    function renderQuestionNavGrid() {
+      const grid = document.getElementById("questionNavGrid");
+      grid.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = q.id;
+        btn.onclick = () => renderQuestion(idx);
+        grid.appendChild(btn);
+      });
+      updateQuestionNavGrid();
+    }
+
+    function updateQuestionNavGrid() {
+      const grid = document.getElementById("questionNavGrid");
+      const buttons = grid.children;
+      let answeredCount = 0;
+
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const isCurrent = i === currentIdx;
+        const isAnswered = userAnswers[i] !== null;
+        const isDoubt = userDoubts[i];
+
+        if (isAnswered) answeredCount++;
+
+        let baseClass = "h-9 rounded-xl text-xs font-bold transition flex items-center justify-center cursor-pointer ";
+        if (isDoubt) {
+          baseClass += "bg-amber-400 text-amber-950 hover:bg-amber-500 ";
+        } else if (isAnswered) {
+          baseClass += "bg-emerald-600 text-white hover:bg-emerald-700 ";
+        } else {
+          baseClass += "bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 ";
+        }
+
+        if (isCurrent) {
+          baseClass += "ring-2 ring-offset-2 ring-teal-600 scale-105 ";
+        }
+
+        buttons[i].className = baseClass;
+      }
+
+      document.getElementById("answeredCounter").textContent = `${answeredCount} / ${QUESTIONS.length} Terjawab`;
+    }
+
+    // =========================================================================
+    // 7. SELESAI UJIAN & PERHITUNGAN SKOR
+    // =========================================================================
+    function openFinishModal() {
+      const unanswered = userAnswers.filter(a => a === null).length;
+      const doubts = userDoubts.filter(d => d).length;
+
+      let warningText = "Apakah Anda yakin ingin mengakhiri ujian SAS dan melihat hasil penilaian?";
+      if (unanswered > 0 || doubts > 0) {
+        warningText = `Masih terdapat <strong>${unanswered} soal belum dijawab</strong> dan <strong>${doubts} soal ditandai ragu-ragu</strong>. Yakin ingin mengumpulkan sekarang?`;
+      }
+
+      showCustomModal({
+        title: "Kumpulkan Jawaban Ujian?",
+        message: warningText,
+        type: unanswered > 0 ? "warning" : "info",
+        buttons: [
+          {
+            label: "Batal, Lanjut Mengerjakan",
+            className: "px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold cursor-pointer"
+          },
+          {
+            label: "Ya, Kumpulkan Sekarang",
+            className: "px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm cursor-pointer",
+            onClick: () => finishExam()
+          }
+        ]
+      });
+    }
+
+    function finishExam() {
+      if (timerInterval) clearInterval(timerInterval);
+      studentData.endTime = new Date();
+
+      document.getElementById("examHeaderStatus").classList.add("hidden");
+      document.getElementById("examHeaderStatus").classList.remove("flex");
+      document.getElementById("examScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      generateReport();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function generateReport() {
+      // Hitung Skor & Statistik
+      let correctCount = 0;
+      let wrongCount = 0;
+      let emptyCount = 0;
+
+      const chapterStats = {
+        "Bab 1: Sistem Reproduksi": { correct: 0, total: 15, label: "Bab 1: Sistem Reproduksi" },
+        "Bab 2: Pewarisan Sifat": { correct: 0, total: 15, label: "Bab 2: Pewarisan Sifat" },
+        "Bab 3: Bioteknologi": { correct: 0, total: 15, label: "Bab 3: Bioteknologi" }
+      };
+
+      QUESTIONS.forEach((q, idx) => {
+        const uAns = userAnswers[idx];
+        if (uAns === null) {
+          emptyCount++;
+        } else if (uAns === q.answer) {
+          correctCount++;
+          if (chapterStats[q.chapter]) chapterStats[q.chapter].correct++;
+        } else {
+          wrongCount++;
+        }
+      });
+
+      const finalScore = Math.round((correctCount / QUESTIONS.length) * 100);
+
+      // Predikat Nilai
+      let predicate = "Perlu Bimbingan";
+      if (finalScore >= 90) predicate = "Sangat Baik (A)";
+      else if (finalScore >= 80) predicate = "Baik (B)";
+      else if (finalScore >= 70) predicate = "Cukup (C)";
+
+      // Format Tanggal & Durasi
+      const dateStr = studentData.endTime.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      }) + " WIB";
+
+      const elapsedSec = Math.max(1, Math.floor((studentData.endTime - studentData.startTime) / 1000));
+      const elMin = Math.floor(elapsedSec / 60);
+      const elSec = elapsedSec % 60;
+      const durationStr = `${elMin} menit ${elSec} detik`;
+
+      // Isi Data Header Laporan
+      document.getElementById("reportDate").textContent = dateStr;
+      document.getElementById("reportName").textContent = studentData.name;
+      document.getElementById("reportClass").textContent = studentData.className;
+      document.getElementById("reportNumber").textContent = studentData.number;
+      document.getElementById("reportDuration").textContent = durationStr;
+
+      document.getElementById("reportScore").textContent = finalScore;
+      document.getElementById("reportPredicateBadge").textContent = predicate;
+      document.getElementById("reportCorrect").textContent = correctCount;
+      document.getElementById("reportWrong").textContent = wrongCount;
+      document.getElementById("reportEmpty").textContent = emptyCount;
+
+      // Render Ringkasan Per Bab
+      const chapterGrid = document.getElementById("chapterSummaryGrid");
+      chapterGrid.innerHTML = "";
+      Object.values(chapterStats).forEach(stat => {
+        const pct = Math.round((stat.correct / stat.total) * 100);
+        const card = document.createElement("div");
+        card.className = "bg-slate-50 border border-slate-200 rounded-2xl p-4";
+        card.innerHTML = `
+          <div class="text-xs font-bold text-slate-700">${stat.label}</div>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="text-2xl font-extrabold text-teal-700">${stat.correct}/${stat.total}</span>
+            <span class="text-xs font-semibold text-slate-500">Benar (${pct}%)</span>
+          </div>
+          <div class="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+            <div class="bg-teal-600 h-full rounded-full" style="width: ${pct}%"></div>
+          </div>
+        `;
+        chapterGrid.appendChild(card);
+      });
+
+      // Render Daftar Review 45 Soal
+      const reviewContainer = document.getElementById("reviewListContainer");
+      const letters = ["A", "B", "C", "D"];
+      reviewContainer.innerHTML = "";
+
+      QUESTIONS.forEach((q, idx) => {
+        const uAns = userAnswers[idx];
+        const isCorrect = uAns === q.answer;
+        const isEmpty = uAns === null;
+
+        let statusBadge = "";
+        let borderClass = "";
+        if (isEmpty) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-700">Tidak Dijawab</span>`;
+          borderClass = "border-slate-300 bg-slate-50/40";
+        } else if (isCorrect) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">✓ Benar</span>`;
+          borderClass = "border-emerald-200 bg-emerald-50/20";
+        } else {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800">✕ Salah</span>`;
+          borderClass = "border-rose-200 bg-rose-50/20";
+        }
+
+        const item = document.createElement("div");
+        item.className = `rounded-2xl border p-4 sm:p-5 pdf-page-break ${borderClass}`;
+        item.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-xs bg-slate-800 text-white px-2.5 py-1 rounded-lg">No. ${q.id}</span>
+              <span class="text-xs font-medium text-slate-500">${q.chapter}</span>
+            </div>
+            ${statusBadge}
+          </div>
+
+          ${q.media ? `<div class="mb-3 max-w-md">${q.media}</div>` : ""}
+
+          <div class="text-sm text-slate-800 font-medium leading-relaxed mb-3">${q.text.replace(/\n/g, "<br/>")}</div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+              <span class="text-slate-500 block mb-0.5">Jawaban Peserta:</span>
+              <span class="font-bold ${isCorrect ? "text-emerald-700" : isEmpty ? "text-slate-500" : "text-rose-700"}">
+                ${isEmpty ? "- (Kosong)" : `${letters[uAns]}. ${q.options[uAns]}`}
+              </span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white border border-emerald-200">
+              <span class="text-slate-500 block mb-0.5">Kunci Jawaban Benar:</span>
+              <span class="font-bold text-emerald-700">${letters[q.answer]}. ${q.options[q.answer]}</span>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-600 bg-white/90 p-3 rounded-xl border border-slate-200/80">
+            <strong class="text-slate-800">Pembahasan:</strong> ${q.explanation}
+          </div>
+        `;
+        reviewContainer.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 8. DOWNLOAD LAPORAN PDF OTOMATIS (html2pdf.js)
+    // =========================================================================
+    function downloadPDFReport() {
+      const btn = document.getElementById("btnDownloadPdf");
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Menyiapkan PDF...</span>`;
+
+      const element = document.getElementById("pdfReportContent");
+      const cleanName = studentData.name.replace(/[^a-zA-Z0-9]/g, "_") || "Siswa";
+      const fileName = `Laporan_SAS_IPA_Kelas9_${cleanName}.pdf`;
+
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: fileName,
+        image: { type: "jpeg", quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+      };
+
+      if (typeof html2pdf !== "undefined") {
+        html2pdf()
+          .set(opt)
+          .from(element)
+          .save()
+          .then(() => {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+          })
+          .catch(() => {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+            window.print();
+          });
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        window.print();
+      }
+    }
+
+    function confirmRestart() {
+      showCustomModal({
+        title: "Ulangi Ujian dari Awal?",
+        message: "Seluruh jawaban saat ini akan dihapus dan Anda akan kembali ke halaman identitas siswa.",
+        type: "danger",
+        buttons: [
+          {
+            label: "Batal",
+            className: "px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold cursor-pointer"
+          },
+          {
+            label: "Ya, Ulangi",
+            className: "px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer",
+            onClick: () => {
+              document.getElementById("resultScreen").classList.add("hidden");
+              document.getElementById("welcomeScreen").classList.remove("hidden");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          }
+        ]
+      });
+    }
+  </script>
+</body>
+</html>
